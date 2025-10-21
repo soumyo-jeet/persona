@@ -4,13 +4,16 @@ import pandas as pd
 import numpy as np
 from flask_cors import CORS
 import shap
-from google import genai
+import google.generativeai as genai
 import re
 
 
 app = Flask(__name__)
-client = genai.Client(api_key='AIzaSyBhnF330nGqrQvBMy_93CekS_fWYWI2QxA')
+genai.configure(api_key="AIzaSyBhnF330nGqrQvBMy_93CekS_fWYWI2QxA")
 CORS(app) 
+
+for m in genai.list_models():
+    print(m.name)
 
 
 def generate_content (data):
@@ -44,10 +47,8 @@ def generate_content (data):
 
     '''
 
-    response = client.models.generate_content(
-        model='gemini-2.5-flash', 
-        contents=prompt
-    )
+    model = genai.GenerativeModel("models/gemini-2.5-flash")
+    response = model.generate_content(prompt)
 
     print(response.text)
 
