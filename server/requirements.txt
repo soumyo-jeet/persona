@@ -4,6 +4,6 @@ numpy
 joblib
 shap
 flask-cors
-google
+google-generativeai
 gunicorn
 uvicorn
