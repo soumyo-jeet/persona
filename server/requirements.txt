@@ -1,0 +1,10 @@
+flask
+pandas
+numpy
+joblib
+shap
+flask-cors
+re
+google
+gunicorn
+uvicorn
