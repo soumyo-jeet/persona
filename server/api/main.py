@@ -49,7 +49,7 @@ def generate_content (data):
 
     print(response.text)
 
-    exp = '\*|\\[a-z]|\\'
+    exp = r'\*'
     content = re.sub(exp, ' ', response.text)
     return content
 
