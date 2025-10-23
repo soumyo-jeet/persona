@@ -12,9 +12,6 @@ app = Flask(__name__)
 genai.configure(api_key="AIzaSyBhnF330nGqrQvBMy_93CekS_fWYWI2QxA")
 CORS(app) 
 
-for m in genai.list_models():
-    print(m.name)
-
 
 def generate_content (data):
     op = data['overall_persona']
@@ -52,7 +49,7 @@ def generate_content (data):
 
     print(response.text)
 
-    exp = r'\*|\\[a-z]|\\'
+    exp = '\*|\\[a-z]|\\'
     content = re.sub(exp, ' ', response.text)
     return content
 
@@ -89,21 +86,16 @@ def decode_persona (encoded_persona):
 def predict_data():
     # data fetching
     data = request.get_json()
-    print(f"Received data: {data}")
 
     # data preprocessing
     data_df = pd.DataFrame([data])
-    print(data_df)
 
     data_df_dummied = pd.get_dummies(data_df, dtype=int)
-    print(data_df_dummied)
     
     clf = joblib.load('./model/clf_model.joblib')
     X_train = pd.read_csv('./model/train_data.csv')
 
     data_final = modify_data(data_df_dummied, X_train.columns)
-    print(data_final.shape)
-    print(X_train.shape)
 
     # shap model building
     explainer = shap.Explainer(clf, X_train)
@@ -116,7 +108,7 @@ def predict_data():
     predicted_persona = clf.predict(data_final)
     print(predicted_persona)
 
-
+    # each row -> feature contributions to each class (ith row ith class)
     shap_values_ = shap_values.values.T
 
 
@@ -124,8 +116,20 @@ def predict_data():
 
     for i in range (5):
         persona = decode_persona(i)
-        max_neg = features[shap_values_[i].argmin()]
+        if shap_values_[i].min() < 0:
+            max_neg = features[shap_values_[i].argmax()]
+            max_neg_fet = {
+                'feature': max_neg,
+                'value': int(data_final.loc[0, max_neg])  # extract scalar
+            }
+
+        else:
+            max_neg= 'Nothing'
+            max_neg_fet = max_neg
+
         max_pos = features[shap_values_[i].argmax()]
+
+        
 
         persona_shaps.append({
             'persona': persona,
@@ -133,10 +137,7 @@ def predict_data():
                 'feature': max_pos,
                 'value': int(data_final.loc[0, max_pos])  # extract scalar
             },
-            'max_neg': {
-                'feature': max_neg,
-                'value': int(data_final.loc[0, max_neg])  # extract scalar
-            }
+            'max_neg': max_neg_fet
         })
 
 
