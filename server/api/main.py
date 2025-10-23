@@ -10,7 +10,7 @@ import re
 
 app = Flask(__name__)
 genai.configure(api_key="AIzaSyBhnF330nGqrQvBMy_93CekS_fWYWI2QxA")
-CORS(app, resources={r"/*": {"origins": ["http://localhost:3000"]}}) 
+CORS(app, resources={r"/*": {"origins": ["http://localhost:3000", "https://persona-amber-two.vercel.app"]}}) 
 
 clf = joblib.load('./model/clf_model.joblib')
 X_train = pd.read_csv('./model/train_data.csv')
