@@ -10,7 +10,14 @@ import re
 
 app = Flask(__name__)
 genai.configure(api_key="AIzaSyBhnF330nGqrQvBMy_93CekS_fWYWI2QxA")
-CORS(app) 
+CORS(app, resources={r"/*": {"origins": ["http://localhost:3000"]}}) 
+
+clf = joblib.load('./model/clf_model.joblib')
+X_train = pd.read_csv('./model/train_data.csv')
+
+
+# shap model building
+explainer = shap.Explainer(clf, X_train)
 
 
 def generate_content (data):
@@ -92,13 +99,8 @@ def predict_data():
 
     data_df_dummied = pd.get_dummies(data_df, dtype=int)
     
-    clf = joblib.load('./model/clf_model.joblib')
-    X_train = pd.read_csv('./model/train_data.csv')
-
     data_final = modify_data(data_df_dummied, X_train.columns)
 
-    # shap model building
-    explainer = shap.Explainer(clf, X_train)
     shap_values = explainer(data_final)
 
     print(shap_values)
