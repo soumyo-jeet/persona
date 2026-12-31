@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify
 import joblib
+import os
 import pandas as pd
 import numpy as np
 from flask_cors import CORS
@@ -9,7 +10,10 @@ import re
 
 
 app = Flask(__name__)
-genai.configure(api_key="AIzaSyBhnF330nGqrQvBMy_93CekS_fWYWI2QxA")
+api_key = os.environ.get("GEMINI_API_KEY")
+if not api_key:
+    raise RuntimeError("GEMINI_API_KEY environment variable must be set")
+genai.configure(api_key=api_key)
 CORS(app, resources={r"/*": {"origins": ["http://localhost:3000", "https://persona-amber-two.vercel.app"]}}) 
 
 clf = joblib.load('./model/clf_model.joblib')
