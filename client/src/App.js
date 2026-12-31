@@ -50,22 +50,26 @@ export default function App() {
     console.log("Submitted", form);
    
     try {
-      const res = await fetch('https://persona-z6cx.onrender.com/predict_pesona', {
+      const res = await fetch('https://persona-g4pi.onrender.com/predict_pesona', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(form)
       })
+      if (!res.ok) {
+        throw new Error(`Prediction request failed with status ${res.status}`);
+      }
       const data = await res.json()
       console.log(data) 
       setResult(data)
+      setActiveTab("result");
     } catch (error) {
       alert("Something went wrong!... Please try again...")
       console.log(error)
+    } finally {
+      setLoading(false);
     }
-    setActiveTab("result");
-    setLoading(false);
   };
 
   const isFormValid = () => {
